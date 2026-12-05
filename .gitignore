@@ -1,3 +1,16 @@
+# data
+data/logs
+data/vector_store
+
+# Ignore local environment keys
+.env
+.env.*
+
+# Ignore local database vectors & caches
+/chroma_db/
+/data/raw_reports/
+__pycache__/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
