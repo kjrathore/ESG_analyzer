@@ -7,6 +7,12 @@ Reads corporate sustainability reports, extracts their environmental claims and 
 ![Dashboard overview mockup](docs/mockups/dashboard_overview.png)
 <sub>Mockup with anonymised, illustrative data.</sub>
 
+## How it works
+
+![High-level workflow](docs/diagrams/workflow_high_level.png)
+
+Component-level detail (modules, DuckDB layers, retrieval, extraction, scoring, evaluation): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Status
 
 Phase 0 (setup) is done. Phase 1 (data) is in progress: 6 of 10 reports downloaded. Phase 2 (parsing and indexing) is done for the downloaded reports: 862 pages → 1,517 cited chunks in DuckDB and Chroma.
@@ -53,7 +59,7 @@ Some publishers block scripted downloads. For those rows (`download_mode=manual`
 src/esg_analyzer/   pipeline package (ingest/, llm/, cli.py, config.py)
 configs/            models.yaml (LLM), scoring.yaml (index weights)
 data/               registry + manifest (committed); PDFs, DBs, caches (ignored)
-docs/               PLAN.md, mockups/
+docs/               PLAN.md, ARCHITECTURE.md, diagrams/, mockups/
 prototypes/         early RAG scripts kept for reference (replaced in Phase 2)
 tests/
 ```

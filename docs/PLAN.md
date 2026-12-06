@@ -184,6 +184,8 @@ The labelled set lives in `eval/gold/`, and `make eval` reproduces the numbers.
 
 ## 6. Architecture
 
+> Rendered high-level and component diagrams, with build status: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```mermaid
 flowchart LR
     A[Registry CSV] --> B[Fetch + verify PDFs]
