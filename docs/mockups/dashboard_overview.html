@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ESG Greenwashing Risk Analyzer — Overview (mockup)</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e4e4e0;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #ececec;
+    --series-1: #257de0; /* Big Tech */
+    --series-2: #f47230; /* Oil & Gas */
+    --series-3: #00b894; /* Consumer */
+    --series-4: #f2a600; /* Financials */
+    --serious: #f18a59;
+    --critical: #dc3c3d;
+    --warning: #fbb315;
+    --accent: #1b64be;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  .viz-root { display: grid; grid-template-columns: 210px 1fr; min-height: 100vh; background: var(--page); color: var(--text-primary); }
+  nav { background: #1d2420; color: #d8ddd9; padding: 20px 14px; }
+  nav .brand { font-weight: 700; font-size: 15px; color: #fff; margin-bottom: 4px; }
+  nav .sub { font-size: 11px; color: #8d9a92; margin-bottom: 22px; }
+  nav a { display: block; padding: 8px 10px; border-radius: 6px; color: inherit; text-decoration: none; margin-bottom: 2px; }
+  nav a.active { background: #2f3b35; color: #fff; }
+  nav .sec { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #6f7c74; margin: 18px 10px 6px; }
+  main { padding: 20px 24px; }
+  .banner { background: #fff7e0; border: 1px solid #f0dca0; color: #6b5200; padding: 6px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 14px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; }
+  .filters { display: flex; gap: 8px; }
+  .chip { background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; color: var(--text-secondary); }
+  .chip b { color: var(--text-primary); font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .label { color: var(--text-secondary); font-size: 12px; }
+  .tile .value { font-size: 26px; font-weight: 650; margin-top: 2px; }
+  .tile .note { color: var(--text-secondary); font-size: 11px; }
+  .row { display: grid; gap: 12px; margin-bottom: 12px; }
+  .row.a { grid-template-columns: 1.15fr 1fr; }
+  .row.b { grid-template-columns: 1.35fr 1fr; }
+  h2 { font-size: 14px; margin: 0 0 2px; }
+  .card .desc { color: var(--text-secondary); font-size: 11.5px; margin-bottom: 8px; }
+  .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  svg text { fill: var(--text-secondary); font-size: 11px; }
+  svg .val { fill: var(--text-primary); font-weight: 600; }
+  .slider { display: grid; grid-template-columns: 150px 1fr 34px; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+  .slider .track { height: 4px; background: var(--grid); border-radius: 2px; position: relative; }
+  .slider .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 2px; }
+  .slider .knob { position: absolute; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); margin-left: -7px; }
+  .slider .w { text-align: right; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 500; padding: 6px 6px; border-bottom: 1px solid var(--border); }
+  td { padding: 7px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 10px; font-size: 11px; white-space: nowrap; border: 1px solid; }
+  .badge.critical { color: #a4282a; border-color: #f1b5b5; background: #fdf0f0; }
+  .badge.serious { color: #9a4a1f; border-color: #f5c9b2; background: #fdf4ee; }
+  .badge.warning { color: #7a5700; border-color: #f3dc9e; background: #fffaeb; }
+  .quote { color: var(--text-primary); }
+  .page { color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .actions span { display: inline-block; padding: 2px 8px; border: 1px solid var(--border); border-radius: 5px; margin-right: 4px; color: var(--text-secondary); font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <nav>
+    <div class="brand">ESG Risk Analyzer</div>
+    <div class="sub">Greenwashing risk signals · FY2024</div>
+    <a class="active" href="#">▦ Overview</a>
+    <a href="#">◧ Company drill-down</a>
+    <a href="#">⌕ Claim explorer</a>
+    <a href="#">↗ Metrics & trends</a>
+    <a href="#">⇄ Peer compare</a>
+    <a href="#">✦ Ask the report</a>
+    <div class="sec">Review</div>
+    <a href="#">☑ Review queue <span style="float:right;color:#8d9a92">312</span></a>
+    <a href="#">ⓘ Methodology</a>
+  </nav>
+
+  <main>
+    <div class="banner">Mockup · illustrative data only. Companies are anonymised and the scores are made up; this shows layout, not findings.</div>
+    <header>
+      <h1>Portfolio overview</h1>
+      <div class="filters">
+        <div class="chip">Report year <b>FY2024</b> ▾</div>
+        <div class="chip">Peer group <b>All</b> ▾</div>
+        <div class="chip">Normalise <b>Within peer group</b> ▾</div>
+      </div>
+    </header>
+
+    <div class="tiles">
+      <div class="card tile"><div class="label">Reports analysed</div><div class="value">10</div><div class="note">812 pages · 4 peer groups</div></div>
+      <div class="card tile"><div class="label">Claims extracted</div><div class="value">2,847</div><div class="note">1,064 metrics linked to claims</div></div>
+      <div class="card tile"><div class="label">Flags needing review</div><div class="value">312</div><div class="note">41 critical · 118 serious · 153 warning</div></div>
+      <div class="card tile"><div class="label">Extraction precision (gold set)</div><div class="value">0.87</div><div class="note">recall 0.79 · n = 150 hand-labelled claims</div></div>
+    </div>
+
+    <div class="row a">
+      <div class="card">
+        <h2>Greenwashing Risk Index by company</h2>
+        <div class="desc">Weighted sum of indicators I1–I11 (0 = low risk, 100 = high). Bars coloured by peer group.</div>
+        <div class="legend">
+          <span><i style="background:var(--series-1)"></i>Big Tech</span>
+          <span><i style="background:var(--series-2)"></i>Oil & Gas</span>
+          <span><i style="background:var(--series-3)"></i>Consumer</span>
+          <span><i style="background:var(--series-4)"></i>Financials</span>
+        </div>
+        <svg id="bars" width="100%" height="300"></svg>
+      </div>
+      <div class="card">
+        <h2>Index weights</h2>
+        <div class="desc">Drag to re-weight; the ranking updates live. Defaults come from <code>configs/scoring.yaml</code>.</div>
+        <div id="sliders"></div>
+      </div>
+    </div>
+
+    <div class="row b">
+      <div class="card">
+        <h2>Indicator heatmap</h2>
+        <div class="desc">Each cell is an indicator score (0–1). Click a cell to see the claims behind it.</div>
+        <svg id="heat" width="100%" height="330"></svg>
+      </div>
+      <div class="card">
+        <h2>Top flags needing review</h2>
+        <div class="desc">Highest-severity signals across all reports, each with its source page.</div>
+        <table>
+          <thead><tr><th>Signal</th><th>Claim (excerpt)</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge critical">▲ Offset dependence</span><div style="color:var(--text-secondary);font-size:11px;margin-top:3px">EnergyCo B</div></td>
+              <td class="quote">“Our operations are carbon neutral…”<br><span style="color:var(--text-secondary);font-size:11px">87% of claimed reduction is purchased offsets (p. 71)</span></td><td class="page">p. 12 ↗</td></tr>
+            <tr><td><span class="badge critical">▲ Intensity masking</span><div style="color:var(--text-secondary);font-size:11px;margin-top:3px">TechCo B</div></td>
+              <td class="quote">“Emissions intensity per unit of revenue fell 18%.”<br><span style="color:var(--text-secondary);font-size:11px">Absolute Scope 1–3 up 23% vs base year (p. 88)</span></td><td class="page">p. 6 ↗</td></tr>
+            <tr><td><span class="badge serious">◆ Scope 3 omission</span><div style="color:var(--text-secondary);font-size:11px;margin-top:3px">FinCo A</div></td>
+              <td class="quote">“Net zero by 2050 across our operations.”<br><span style="color:var(--text-secondary);font-size:11px">Financed emissions (Cat. 15) excluded from target</span></td><td class="page">p. 23 ↗</td></tr>
+            <tr><td><span class="badge serious">◆ Inconsistency</span><div style="color:var(--text-secondary);font-size:11px;margin-top:3px">ConsumerCo A</div></td>
+              <td class="quote">Recycled-content share stated as 28% (p. 9) and 25% (p. 54)</td><td class="page">p. 9 ↗</td></tr>
+            <tr><td><span class="badge warning">● Vagueness</span><div style="color:var(--text-secondary);font-size:11px;margin-top:3px">ConsumerCo B</div></td>
+              <td class="quote">“Planet-positive products for a greener tomorrow.”<br><span style="color:var(--text-secondary);font-size:11px">No metric, baseline or scope stated</span></td><td class="page">p. 3 ↗</td></tr>
+          </tbody>
+        </table>
+        <div class="actions" style="margin-top:10px"><span>✓ Confirm</span><span>✕ Dismiss</span><span>? Unsure</span><span style="float:right;border:none">Open review queue →</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const companies = [
+  {n:"EnergyCo B", g:2, gri:74}, {n:"EnergyCo A", g:2, gri:66}, {n:"TechCo B", g:1, gri:61},
+  {n:"ConsumerCo B", g:3, gri:58}, {n:"FinCo A", g:4, gri:55}, {n:"EnergyCo C", g:2, gri:49},
+  {n:"TechCo A", g:1, gri:44}, {n:"ConsumerCo A", g:3, gri:41}, {n:"TechCo C", g:1, gri:33},
+  {n:"TechCo D", g:1, gri:27}
+];
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+// --- Bars (horizontal) ---
+(function(){
+  const svg = document.getElementById("bars");
+  const W = svg.getBoundingClientRect().width, left = 100, right = 36, rowH = 27, top = 6;
+  const x = v => left + (W - left - right) * v / 100;
+  [0,25,50,75,100].forEach(t => {
+    el("line", {x1:x(t), x2:x(t), y1:top, y2:top+rowH*companies.length, stroke:"var(--grid)"}, svg);
+    el("text", {x:x(t), y:top+rowH*companies.length+14, "text-anchor":"middle"}, svg, t);
+  });
+  companies.forEach((c,i) => {
+    const y = top + i*rowH + 5, h = rowH - 10;
+    el("text", {x:left-8, y:y+h/2+4, "text-anchor":"end", style:"fill:var(--text-primary)"}, svg, c.n);
+    const w = x(c.gri) - left;
+    const p = el("path", {d:`M${left},${y} h${w-4} a4,4 0 0 1 4,4 v${h-8} a4,4 0 0 1 -4,4 h${-(w-4)} z`, fill:`var(--series-${c.g})`}, svg);
+    el("title", {}, p, `${c.n}: GRI ${c.gri}`);
+    el("text", {x:x(c.gri)+5, y:y+h/2+4, class:"val"}, svg, c.gri);
+  });
+})();
+// --- Sliders ---
+(function(){
+  const s = [["I1 Vagueness",.08],["I2 Specificity gap",.10],["I3 Cheap talk",.08],["I4 Unsupported claims",.12],
+             ["I5 Scope 3 omission",.12],["I6 Intensity masking",.10],["I7 Offset dependence",.12],["I8 Selective framing",.08],
+             ["I9 Inconsistency",.08],["I10 Assurance weakness",.07],["I11 Tone–substance gap",.05]];
+  const box = document.getElementById("sliders");
+  s.forEach(([n,w]) => {
+    const pct = w/0.2*100;
+    box.insertAdjacentHTML("beforeend",
+      `<div class="slider"><span>${n}</span><div class="track"><div class="fill" style="width:${pct}%"></div><div class="knob" style="left:${pct}%"></div></div><span class="w">${w.toFixed(2)}</span></div>`);
+  });
+  box.insertAdjacentHTML("beforeend", `<div style="margin-top:10px;color:var(--text-secondary);font-size:11.5px">Σ weights = 1.00 · <span style="color:var(--accent)">Reset to defaults</span></div>`);
+})();
+// --- Heatmap (sequential blue) ---
+(function(){
+  const steps = ["#cce3fd","#9dc8f7","#6aabf1","#338ced","#2370cd","#1757ac","#0e3d7e"];
+  const ind = ["I1","I2","I3","I4","I5","I6","I7","I8","I9","I10","I11"];
+  // deterministic pseudo-random mock scores, biased by company GRI
+  let seed = 7; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
+  const svg = document.getElementById("heat");
+  const W = svg.getBoundingClientRect().width, left = 100, top = 20, legendH = 34;
+  const cw = (W - left - 4) / ind.length, ch = 26;
+  ind.forEach((n,j) => el("text", {x:left+j*cw+cw/2, y:top-7, "text-anchor":"middle"}, svg, n));
+  companies.forEach((c,i) => {
+    el("text", {x:left-8, y:top+i*ch+ch/2+4, "text-anchor":"end", style:"fill:var(--text-primary)"}, svg, c.n);
+    ind.forEach((n,j) => {
+      const v = Math.max(0, Math.min(1, c.gri/100 + (rnd()-0.5)*0.55));
+      const k = Math.min(steps.length-1, Math.floor(v*steps.length));
+      const r = el("rect", {x:left+j*cw+1, y:top+i*ch+1, width:cw-2, height:ch-2, rx:3, fill:steps[k]}, svg);
+      el("title", {}, r, `${c.n} · ${n}: ${v.toFixed(2)}`);
+    });
+  });
+  const ly = top + companies.length*ch + 12, lw = 26;
+  el("text", {x:left, y:ly+12, "text-anchor":"end", dx:-8}, svg, "Low risk");
+  steps.forEach((s,k) => el("rect", {x:left+k*lw, y:ly+2, width:lw-2, height:12, rx:2, fill:s}, svg));
+  el("text", {x:left+steps.length*lw+6, y:ly+12}, svg, "High risk");
+})();
+</script>
+</body>
+</html>

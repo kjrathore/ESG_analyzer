@@ -1,0 +1,15 @@
+# Default weights for the Greenwashing Risk Index (see docs/PLAN.md §4.3).
+# Weights must sum to 1.0. The dashboard lets users override them.
+weights:
+  I1_vagueness: 0.08
+  I2_specificity_gap: 0.10
+  I3_cheap_talk: 0.08
+  I4_unsupported_claims: 0.12
+  I5_scope3_omission: 0.12
+  I6_intensity_masking: 0.10
+  I7_offset_dependence: 0.12
+  I8_selective_framing: 0.08
+  I9_inconsistency: 0.08
+  I10_assurance_weakness: 0.07
+  I11_tone_substance_gap: 0.05
+normalisation: peer_group   # peer_group | global

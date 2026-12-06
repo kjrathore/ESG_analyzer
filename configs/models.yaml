@@ -1,0 +1,16 @@
+# LLM configuration. The pipeline reads the model only from here.
+# Run `make check-llm` to confirm the model is available to your key;
+# Gemini model names change over time, so update this if it is reported missing.
+provider: google_genai
+# Gemini 3.x models use fixed sampling and ignore temperature, so it is left null.
+# Reproducibility comes from the response cache (keyed by chunk, prompt version, model)
+# and is measured by the Phase 4 stability check, not by temperature=0.
+extraction:
+  model: gemini-3.5-flash-lite
+  temperature: null
+  max_retries: 5
+  requests_per_minute: 10   # conservative; free-tier limits vary by model and change over time
+chat:
+  model: gemini-3.5-flash-lite
+  temperature: null
+cache_dir: data/cache/llm
