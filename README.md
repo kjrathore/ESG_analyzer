@@ -9,7 +9,7 @@ Reads corporate sustainability reports, extracts their environmental claims and 
 
 ## Status
 
-Phase 0 (repo setup) is complete. Phase 1 (data) is in progress: 6 of 10 reports downloaded.
+Phase 0 (setup) is done. Phase 1 (data) is in progress: 6 of 10 reports downloaded. Phase 2 (parsing and indexing) is done for the downloaded reports: 862 pages → 1,517 cited chunks in DuckDB and Chroma.
 
 ## Scope: 10 FY2024 reports, 5 sectors × 2 peers
 
@@ -35,6 +35,11 @@ cp .env.example .env       # add GEMINI_API_KEY (free from Google AI Studio)
 make check-llm             # one tiny call to verify key + model
 make fetch                 # download reports; see "Manual downloads" below
 make status                # which in-scope reports are present
+uv sync --extra llm --extra rag   # parsing + embeddings (pulls torch, ~1.5 GB)
+uv run esg parse           # PDFs -> DuckDB pages/sections/tables/chunks (skips unchanged)
+uv run esg dq              # data-quality checks
+uv run esg index           # embed chunks into Chroma (incremental)
+uv run esg search "carbon offsets used for neutrality claims" --firm microsoft
 make test                  # unit tests
 ```
 

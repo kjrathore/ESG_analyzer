@@ -313,4 +313,16 @@ Write the results up in `docs/BENCHMARK.md`. This is done after Phase 6, only if
 
 1. ~~Phase 0 repo setup and bug fixes~~ **Done 2026-12-06**: `uv` project, `esg` CLI (`status`, `fetch`, `check-llm`), registry migration, manifest, 8 passing tests. Gemini key verified with `make check-llm`.
 2. ~~Download the automatic reports~~ **Done**: Microsoft, Alphabet, JPMorgan Chase, Bank of America, Pfizer, Coca-Cola. Remaining: download Shell, BP, Johnson & Johnson and Unilever in a browser into `data/staging_drop/`, then run `make fetch`.
-3. Start Phase 2 parsing on one report end to end before scaling to all 10.
+3. ~~Phase 2 parsing~~ **Done for the 6 downloaded reports (2026-12-06):** `esg parse` → DuckDB (`raw_toc`, `raw_pages`, `raw_tables`, `stg_chunks`, `parse_runs`); `esg dq` checks; `esg index` / `esg search` (Chroma + MiniLM, incremental by chunk ID). 862 pages → 1,517 chunks; re-runs skip unchanged PDFs.
+   - **Parser decisions:**
+     - Sections come from each PDF's outline (all 6 have one); there's a font-size fallback for PDFs without one.
+     - Headers, footers and nav bars are removed only when a line is **both** in the top/bottom page band **and** repeats on at least 40% of pages. Unique footnotes, such as Coca-Cola's data-revision note, are kept.
+     - Table cells are re-read with the page-text extractor, which avoids a ligature bug in the table extractor.
+     - Chunks never cross pages, so citations stay exact.
+   - **Known issues:**
+     - (a) Semantic search is weak on finance terms ("financed emissions" returns tech Scope 3 pages). Planned fix: hybrid search, adding DuckDB full-text (BM25) and fusing ranks.
+     - (b) Coca-Cola text has letter-spacing breaks ("se ction"). Needs a de-spacing pass or a different extraction mode for that file.
+     - (c) Chart axis labels ("18M", "FY23") remain in the page text. The claim extractor must tolerate them.
+     - (d) Only 4 tables were detected for Microsoft; its data tables are in a separate Data Fact Sheet. Consider adding that as a second document.
+   - **Early validation signals:** Microsoft p. 5 states total emissions are up 23.4% vs its 2020 baseline (relevant to I6). Alphabet reports an "ambition-based" emissions figure alongside the standard inventory (relevant to I8, selective framing).
+4. Next: hybrid search, then Phase 3 claim extraction on Microsoft (one report, with token cost logged) before running all reports.
