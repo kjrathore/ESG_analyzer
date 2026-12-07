@@ -1,6 +1,6 @@
 # Architecture
 
-Two views of the pipeline. Solid green boxes are **built**; dashed grey boxes are **planned** (see [PLAN.md §8](PLAN.md) for the roadmap).
+Two views of the pipeline. Green boxes are **built**; amber boxes are **in progress** (human gold-set labelling). Roadmap: [PLAN.md §8](PLAN.md).
 
 ## 1. High-level workflow
 
@@ -8,22 +8,22 @@ Two views of the pipeline. Solid green boxes are **built**; dashed grey boxes ar
 
 ```mermaid
 flowchart TB
-    subgraph FOUND["① Data foundation — built"]
+    subgraph FOUND["① Data foundation"]
         direction LR
-        A["ESG reports (PDF)<br/>10 companies · 5 sectors"] --> B["Ingest<br/>download + verify"] --> C["Parse<br/>pages · sections · tables"] --> D[("DuckDB<br/>+ vector index")]
+        A["Sustainability reports (PDF)<br/>FY2024 · 5 sectors"] --> B["Ingest<br/>download + verify"] --> C["Parse<br/>pages · sections · tables"] --> D[("DuckDB<br/>+ hybrid search index")]
     end
-    subgraph ANA["② Analysis — planned"]
+    subgraph ANA["② Analysis"]
         direction LR
-        E["Extract<br/>claims + metrics<br/>(Gemini)"] --> F["Score<br/>11 risk indicators<br/>→ risk index"] --> G["Dashboard<br/>explore · compare · ask"] --> H["Human review<br/>confirm / dismiss"]
-        H -. "labels" .-> I["Evaluate<br/>precision · recall"]
+        E["Extract<br/>claims + metrics (Gemini)<br/>quotes verified on the page"] --> F["Score<br/>11 risk indicators<br/>→ risk index"] --> G["Dashboard<br/>explore · compare · ask"] --> H["Human review<br/>confirm / dismiss"]
+        H -. "labels" .-> I["Evaluate<br/>known cases · stability<br/>precision · recall"]
         I -. "tune prompts" .-> E
     end
     FOUND ==> ANA
 
     classDef done fill:#e6f4ea,stroke:#1e7b34,color:#0d3d1a;
-    classDef planned fill:#f4f4f4,stroke:#9a9a9a,stroke-dasharray:5 4,color:#444;
-    class A,B,C,D done;
-    class E,F,G,H,I planned;
+    classDef wip fill:#fff6e0,stroke:#b7791f,color:#5a3d0a;
+    class A,B,C,D,E,F,G,I done;
+    class H wip;
 ```
 
 **In one line:** reports are downloaded and checked, split into cited chunks, mined for claims and metrics, scored against transparent greenwashing indicators, and explored in a dashboard where a person makes the final call.
@@ -87,9 +87,10 @@ flowchart TB
     EVA -. "prompt tuning" .-> EXT
 
     classDef done fill:#e6f4ea,stroke:#1e7b34,color:#0d3d1a;
-    classDef planned fill:#f4f4f4,stroke:#9a9a9a,stroke-dasharray:5 4,color:#444;
+    classDef wip fill:#fff6e0,stroke:#b7791f,color:#5a3d0a;
     class REG,WEB,STG,DL,VER,MAN,PDF,SEC,BOIL,CHK,RAW,DQ,EMB,CHR done;
-    class HYB,RL,LLM,CACHE,CLM,W,IND,MART,OV,DRL,CHAT,RQ,GOLD,MET planned;
+    class HYB,RL,LLM,CACHE,CLM,W,IND,MART,OV,DRL,CHAT,MET done;
+    class RQ,GOLD wip;
 ```
 
 ### Component notes
@@ -101,7 +102,7 @@ flowchart TB
 | Parse | Chunks never cross a page | Every claim cites one exact page |
 | Store | DuckDB in `raw → stg → mart` layers | Tabular questions (aggregates, trends, joins); one embedded file ships with the app |
 | Retrieval | Chroma IDs = DuckDB chunk IDs | Incremental, idempotent indexing; vectors and rows always join |
-| Retrieval | Hybrid BM25 + embeddings (planned) | Small local embeddings miss domain terms like "financed emissions" |
+| Retrieval | Hybrid BM25 + embeddings, fused with RRF | Small local embeddings miss domain terms like "financed emissions" |
 | Extraction | Cache keyed by chunk, prompt version and model | Free-tier quota: re-runs cost nothing; a quota stop resumes where it left off |
 | Scoring | Weights in config, adjustable in the UI | The ranking's sensitivity to the weights is visible, not hidden |
 | Evaluation | Gold labels before indicator tuning | Tuning on unmeasured extraction would hide errors |

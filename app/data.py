@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -52,7 +53,21 @@ def query(sql: str, params: list | None = None) -> pd.DataFrame:
 
 @st.cache_data(ttl=60)
 def index() -> pd.DataFrame:
-    return query("SELECT * FROM mart_index ORDER BY gri DESC")
+    df = query("SELECT * FROM mart_index ORDER BY gri DESC")
+    return anonymise(df) if ANONYMISE else df
+
+
+# ESG_ANONYMISE=1 replaces company names with sector labels ("Technology A") for
+# public screenshots and demos that should not single out any organisation.
+ANONYMISE = os.environ.get("ESG_ANONYMISE", "") not in ("", "0", "false")
+
+
+def anonymise(idx: pd.DataFrame) -> pd.DataFrame:
+    idx = idx.copy()
+    letters = idx.groupby("sector").cumcount().map(lambda i: chr(ord("A") + i))
+    sector = idx.sector.str.replace("ConsumerGoods", "Consumer goods")
+    idx["company_name"] = sector + " " + letters
+    return idx
 
 
 @st.cache_data(ttl=60)

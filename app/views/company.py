@@ -43,7 +43,11 @@ def render():
     )
     c3.metric("Verified claims", int(info.claims))
     c4.metric("Metrics", int(info.metrics))
-    st.caption(f"{info.report_title} · {info.sector} · [original report]({reg.report_url})")
+    if data.ANONYMISE:
+        sector = info.sector.replace("ConsumerGoods", "Consumer goods")
+        st.caption(f"{sector} · company name hidden (anonymised view)")
+    else:
+        st.caption(f"{info.report_title} · {info.sector} · [original report]({reg.report_url})")
 
     ind = data.indicators().query("firm_id == @firm_id").copy()
     ind["risk_shown"] = ind.risk.fillna(0)
