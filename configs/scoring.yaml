@@ -1,0 +1,64 @@
+# Greenwashing Risk Index configuration (see docs/PLAN.md §4.3 and docs/METHODOLOGY.md).
+#
+# Each indicator computes a raw value x, then maps it to a 0-1 risk:
+#   risk = clip((x - lo) / (hi - lo), 0, 1)
+# lo = level at or below which there is no concern; hi = level treated as full risk.
+# Thresholds are judgement calls, set before looking at company rankings where possible,
+# and are shown in the dashboard. Indicators with fewer than min_support observations are
+# reported as "insufficient evidence" and excluded from the index (weights renormalised).
+
+min_support: 3
+
+indicators:
+  I1_vagueness:
+    weight: 0.08
+    lo: 0.02          # share of environmental claims using unsubstantiated green terms
+    hi: 0.15
+  I2_specificity_gap:
+    weight: 0.10
+    lo: 0.10          # mean share of missing target elements (number, baseline, deadline, scope)
+    hi: 0.50
+  I3_cheap_talk:
+    weight: 0.08
+    lo: 0.15          # share of claims that are commitments/aspirations rather than specifics
+    hi: 0.45
+  I4_unsupported_claims:
+    weight: 0.12
+    lo: 0.20          # share of achievement/product claims with no figure
+    hi: 0.60
+  I5_scope3_omission:
+    weight: 0.12      # rule-based: 0 reported + targeted, 0.5 reported only, 1 not reported
+  I6_intensity_masking:
+    weight: 0.10      # rule-based: absolute emissions rose while intensity is emphasised
+  I7_offset_dependence:
+    weight: 0.12
+    lo: 0.10          # share of neutrality/net-zero/negative claims relying on credits/removals
+    hi: 0.60
+  I8_selective_framing:
+    weight: 0.08
+    lo: 0.01          # share of claims with framing flags (custom boundary, baseline choice ...)
+    hi: 0.08
+  I9_inconsistency:
+    weight: 0.08
+    lo: 0.00          # share of repeated metrics reported with conflicting values (>2% apart)
+    hi: 0.20
+  I10_assurance_weakness:
+    weight: 0.07      # rule-based: reasonable 0.1, limited 0.4, none stated 1.0
+  I11_tone_substance_gap:
+    weight: 0.05
+    lo: 0.15          # positive-tone terms per numeric token
+    hi: 0.60
+
+# Severity used for the review queue
+severity:
+  I6_intensity_masking: critical
+  I7_offset_dependence: critical
+  I5_scope3_omission: serious
+  I2_specificity_gap: serious
+  I9_inconsistency: serious
+  I4_unsupported_claims: serious
+  I8_selective_framing: serious
+  I1_vagueness: warning
+  I3_cheap_talk: warning
+  I10_assurance_weakness: warning
+  I11_tone_substance_gap: warning
