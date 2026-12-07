@@ -1,0 +1,35 @@
+# Known-case hypotheses, written 2026-12-06 BEFORE any risk scores were computed.
+# Each states what the indicators should show if the pipeline reads the reports correctly.
+# Source of each expectation is the report itself or widely reported public facts;
+# none of this is given to the model.
+# `outcome` notes were added after scoring to explain a result; hypotheses are never edited.
+cases:
+  - firm_id: microsoft
+    indicator: I6_intensity_masking
+    expect: risk >= 0.3
+    why: Report states total emissions up 23.4% vs the 2020 baseline (p. 5), so a rise must be detected.
+  - firm_id: alphabet
+    indicator: I6_intensity_masking
+    expect: risk >= 0.3
+    why: Google's total emissions are widely reported as up vs 2019; a rise must be detected.
+  - firm_id: alphabet
+    indicator: I8_selective_framing
+    expect: raw > 0
+    why: Report introduces an "ambition-based" emissions measure alongside the standard inventory.
+  - firm_id: jpmorgan
+    indicator: I5_scope3_omission
+    expect: risk <= 0.5
+    why: Bank reports financed-emissions intensity targets (Scope 3 Category 15).
+  - firm_id: bofa
+    indicator: I5_scope3_omission
+    expect: risk <= 0.5
+    why: Bank discloses financed emissions and sector targets.
+  - firm_id: cocacola
+    indicator: I10_assurance_weakness
+    expect: risk >= 0.7
+    why: Assurance reports are published as separate PDFs, so this 14-page update states little itself.
+    # Added after scoring; the hypothesis above is left unchanged on purpose.
+    outcome: >-
+      Hypothesis was wrong, not the pipeline. The update itself states that EY performed a
+      review-level (limited) assurance engagement (p.3), so I10 = 0.4 (limited, not
+      reasonable assurance) is the correct reading.

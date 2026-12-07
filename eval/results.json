@@ -1,0 +1,80 @@
+{
+  "known_cases": [
+    {
+      "firm_id": "microsoft",
+      "indicator": "I6_intensity_masking",
+      "expect": "risk >= 0.3",
+      "why": "Report states total emissions up 23.4% vs the 2020 baseline (p. 5), so a rise must be detected.",
+      "result": "pass",
+      "observed": {
+        "raw": 1.0,
+        "risk": 1.0
+      }
+    },
+    {
+      "firm_id": "alphabet",
+      "indicator": "I6_intensity_masking",
+      "expect": "risk >= 0.3",
+      "why": "Google's total emissions are widely reported as up vs 2019; a rise must be detected.",
+      "result": "pass",
+      "observed": {
+        "raw": 1.0,
+        "risk": 1.0
+      }
+    },
+    {
+      "firm_id": "alphabet",
+      "indicator": "I8_selective_framing",
+      "expect": "raw > 0",
+      "why": "Report introduces an \"ambition-based\" emissions measure alongside the standard inventory.",
+      "result": "pass",
+      "observed": {
+        "raw": 0.032679738562091505,
+        "risk": 0.3239962651727357
+      }
+    },
+    {
+      "firm_id": "jpmorgan",
+      "indicator": "I5_scope3_omission",
+      "expect": "risk <= 0.5",
+      "why": "Bank reports financed-emissions intensity targets (Scope 3 Category 15).",
+      "result": "pass",
+      "observed": {
+        "raw": 0.0,
+        "risk": 0.0
+      }
+    },
+    {
+      "firm_id": "bofa",
+      "indicator": "I5_scope3_omission",
+      "expect": "risk <= 0.5",
+      "why": "Bank discloses financed emissions and sector targets.",
+      "result": "pass",
+      "observed": {
+        "raw": 0.0,
+        "risk": 0.0
+      }
+    },
+    {
+      "firm_id": "cocacola",
+      "indicator": "I10_assurance_weakness",
+      "expect": "risk >= 0.7",
+      "why": "Assurance reports are published as separate PDFs, so this 14-page update states little itself.",
+      "outcome": "Hypothesis was wrong, not the pipeline. The update itself states that EY performed a review-level (limited) assurance engagement (p.3), so I10 = 0.4 (limited, not reasonable assurance) is the correct reading.",
+      "result": "fail",
+      "observed": {
+        "raw": 0.4,
+        "risk": 0.4
+      }
+    }
+  ],
+  "updated_at": "2026-12-07T03:01:58+00:00",
+  "stability": {
+    "batches": 8,
+    "claims_run1": 30,
+    "claims_run2": 24,
+    "claim_set_agreement": 0.742,
+    "claim_type_agreement": 0.957
+  },
+  "human_review": null
+}

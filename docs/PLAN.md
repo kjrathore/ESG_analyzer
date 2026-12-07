@@ -315,7 +315,7 @@ Write the results up in `docs/BENCHMARK.md`. This is done after Phase 6, only if
 
 1. ~~Phase 0 repo setup and bug fixes~~ **Done 2026-12-06**: `uv` project, `esg` CLI (`status`, `fetch`, `check-llm`), registry migration, manifest, 8 passing tests. Gemini key verified with `make check-llm`.
 2. ~~Download the automatic reports~~ **Done**: Microsoft, Alphabet, JPMorgan Chase, Bank of America, Pfizer, Coca-Cola. Remaining: download Shell, BP, Johnson & Johnson and Unilever in a browser into `data/staging_drop/`, then run `make fetch`.
-3. ~~Phase 2 parsing~~ **Done for the 6 downloaded reports (2026-12-06):** `esg parse` → DuckDB (`raw_toc`, `raw_pages`, `raw_tables`, `stg_chunks`, `parse_runs`); `esg dq` checks; `esg index` / `esg search` (Chroma + MiniLM, incremental by chunk ID). 862 pages → 1,517 chunks; re-runs skip unchanged PDFs.
+3. ~~Phase 2 parsing~~ **Done for the 6 downloaded reports (2026-12-06):** `esg parse` → DuckDB (`raw_toc`, `raw_pages`, `raw_tables`, `stg_chunks`, `parse_runs`); `esg dq` checks; `esg index` / `esg search` (Chroma + MiniLM, incremental by chunk ID). 434 pages → 1,517 chunks; re-runs skip unchanged PDFs.
    - **Parser decisions:**
      - Sections come from each PDF's outline (all 6 have one); there's a font-size fallback for PDFs without one.
      - Headers, footers and nav bars are removed only when a line is **both** in the top/bottom page band **and** repeats on at least 40% of pages. Unique footnotes, such as Coca-Cola's data-revision note, are kept.
@@ -327,4 +327,12 @@ Write the results up in `docs/BENCHMARK.md`. This is done after Phase 6, only if
      - (c) Chart axis labels ("18M", "FY23") remain in the page text. The claim extractor must tolerate them.
      - (d) Only 4 tables were detected for Microsoft; its data tables are in a separate Data Fact Sheet. Consider adding that as a second document.
    - **Early validation signals:** Microsoft p. 5 states total emissions are up 23.4% vs its 2020 baseline (relevant to I6). Alphabet reports an "ambition-based" emissions figure alongside the standard inventory (relevant to I8, selective framing).
-4. Next: hybrid search, then Phase 3 claim extraction on Microsoft (one report, with token cost logged) before running all reports.
+4. ~~Hybrid search~~ **Done**: DuckDB FTS (BM25) + Chroma fused with RRF (k=60); fixes known issue (a).
+5. ~~Phase 3 extraction~~ **Done for 6 reports**: prompt `claims-v3` (v1→v3 fixed: % changes recorded as intensity, GW recorded as a share, dropped magnitude words); 183 batches, 0.77M tokens, disk-cached by prompt version. 598 verified claims, 1,510 metrics.
+6. ~~Phase 5 indicators~~ **Done**: I1–I11, insufficient-evidence rule (min 3 observations), GRI, severity per flag. Fixes found by reading outputs: I9 compared sibling line items (now grouped by label); I6 mixed sub-categories, targets and $ units (now headline lines, filters and sign correction).
+7. ~~Phase 4 eval (automatic parts)~~ **Done**: known cases 5/6 (see METHODOLOGY), stability 0.74 / 0.96. **Open:** human gold-set labelling in the Review queue.
+8. ~~Phase 6–7 dashboard and chat~~ **Done**: 8 Streamlit pages (overview, drill-down with PDF highlight, claims, metrics, peer compare, cited chat with refusal, review queue, methodology), AppTest smoke tests.
+9. **Remaining:**
+   - Download Shell, BP, J&J and Unilever manually, then run `make pipeline`.
+   - Label the gold set and report precision.
+   - Phase 8 polish: demo GIF, deployment.

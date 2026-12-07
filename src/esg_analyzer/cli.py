@@ -85,19 +85,75 @@ def _cmd_dq(_: argparse.Namespace) -> int:
 
 
 def _cmd_index(_: argparse.Namespace) -> int:
+    from esg_analyzer.rag.hybrid import build_fts
     from esg_analyzer.rag.index import build_index
 
     print(build_index())
+    print({"fts_indexed_chunks": build_fts()})
     return 0
 
 
 def _cmd_search(args: argparse.Namespace) -> int:
+    from esg_analyzer.rag.hybrid import hybrid_search
     from esg_analyzer.rag.index import search
 
-    for hit in search(args.query, k=args.k, firm_id=args.firm):
+    fn = search if args.vector_only else hybrid_search
+    for hit in fn(args.query, k=args.k, firm_id=args.firm):
         snippet = hit["text"].replace("\n", " ")[:240]
         print(f"[{hit['score']}] {hit['firm_id']} p.{hit['page_no']} | {hit['section']}")
         print(f"    {snippet}...")
+    return 0
+
+
+def _cmd_extract(args: argparse.Namespace) -> int:
+    from esg_analyzer.extract.run import extract_firm
+
+    for e in _entries(args):
+        print(f"== {e.firm_id}")
+        res = extract_firm(e, limit_batches=args.limit)
+        print("  ", res)
+        if res["stopped"] == "quota":
+            print("Quota reached. Progress is cached; re-run later to resume.")
+            return 2
+    return 0
+
+
+def _cmd_score(_: argparse.Namespace) -> int:
+    from esg_analyzer.score.run import build_marts
+
+    idx = build_marts()
+    cols = ["company_name", "sector", "gri", "indicators_used", "sector_rank", "claims", "metrics"]
+    print(idx[cols].sort_values("gri", ascending=False).to_string(index=False))
+    return 0
+
+
+def _cmd_eval(args: argparse.Namespace) -> int:
+    import json
+    from datetime import UTC, datetime
+
+    from esg_analyzer.eval import run as ev
+
+    path = ev.PROJECT_ROOT / "eval" / "results.json"
+    results = json.loads(path.read_text()) if path.exists() else {}
+    if args.what in ("known-cases", "all"):
+        kc = ev.known_cases()
+        results["known_cases"] = kc
+        print("Known-case validation:")
+        for c in kc:
+            print(
+                f"  [{c['result'].upper():>12}] {c['firm_id']:<10} {c['indicator']:<24} "
+                f"expect {c['expect']:<12} observed {c['observed']}"
+            )
+            if c.get("outcome"):
+                print(f"{'':16}note: {c['outcome']}")
+    if args.what in ("reviews", "all"):
+        results["human_review"] = ev.review_accuracy()
+        print("Human review accuracy:", results["human_review"] or "no reviews yet")
+    if args.what == "stability":
+        results["stability"] = ev.stability(n_batches=args.batches)
+        print("Stability:", results["stability"])
+    results["updated_at"] = datetime.now(UTC).isoformat(timespec="seconds")
+    path.write_text(json.dumps(results, indent=2, default=str))
     return 0
 
 
@@ -117,6 +173,14 @@ def main(argv: list[str] | None = None) -> int:
     se.add_argument("query")
     se.add_argument("--firm", help="restrict to one firm_id")
     se.add_argument("-k", type=int, default=5)
+    ex = sub.add_parser("extract", help="LLM claim + metric extraction (cached, resumable)")
+    ex.add_argument("--firm", nargs="*", help="only these firm_ids")
+    ex.add_argument("--limit", type=int, help="max batches per firm (for trials)")
+    sub.add_parser("score", help="compute indicators and the risk index into mart tables")
+    ev = sub.add_parser("eval", help="evaluation reports")
+    ev.add_argument("what", choices=["known-cases", "reviews", "stability", "all"])
+    ev.add_argument("--batches", type=int, default=8, help="batches for the stability check")
+    se.add_argument("--vector-only", action="store_true", help="embeddings only (no BM25)")
     args = p.parse_args(argv)
     commands = {
         "status": _cmd_status,
@@ -126,6 +190,9 @@ def main(argv: list[str] | None = None) -> int:
         "dq": _cmd_dq,
         "index": _cmd_index,
         "search": _cmd_search,
+        "extract": _cmd_extract,
+        "score": _cmd_score,
+        "eval": _cmd_eval,
     }
     return commands[args.cmd](args)
 

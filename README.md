@@ -4,8 +4,8 @@ Reads corporate sustainability reports, extracts their environmental claims and 
 
 > It reports risk signals for a person to review, not verdicts. See [docs/PLAN.md](docs/PLAN.md) for the methodology, the indicator definitions and the roadmap.
 
-![Dashboard overview mockup](docs/mockups/dashboard_overview.png)
-<sub>Mockup with anonymised, illustrative data.</sub>
+![Dashboard overview](docs/screenshots/overview.png)
+<sub>Overview page on the 6 reports processed so far. More pages: [company drill-down](docs/screenshots/company.png), [claim explorer](docs/screenshots/claims.png), [metrics](docs/screenshots/metrics.png), [review queue](docs/screenshots/review.png).</sub>
 
 ## How it works
 
@@ -15,7 +15,35 @@ Component-level detail (modules, DuckDB layers, retrieval, extraction, scoring, 
 
 ## Status
 
-Phase 0 (setup) is done. Phase 1 (data) is in progress: 6 of 10 reports downloaded. Phase 2 (parsing and indexing) is done for the downloaded reports: 862 pages → 1,517 cited chunks in DuckDB and Chroma.
+The pipeline runs end to end on **6 of the 10** in-scope reports (the other 4 need a manual browser download; see below):
+
+| Stage | Output |
+|---|---|
+| Parse | 434 pages → 1,517 cited chunks, 135 tables (DuckDB) |
+| Index | Chroma (MiniLM) + DuckDB full-text (BM25), fused with reciprocal rank fusion |
+| Extract | 598 claims, **all** with quotes matched to the page (564 exact, 34 fuzzy); 1,510 metrics; 0.77M Gemini tokens |
+| Score | 11 indicators → Greenwashing Risk Index; 212 claims flagged for review |
+| Evaluate | Known cases 5/6 (the miss was a wrong hypothesis, kept on record); run-to-run stability 0.74 claim-set / 0.96 claim-type agreement |
+| Dashboard | 8 Streamlit pages, including a cited Q&A chat and a human review queue |
+
+Human labelling of the gold set (Review queue) hasn't started yet, so extraction precision isn't reported.
+
+## Early results
+
+Risk index (0 = low, 100 = high), FY2024 reports. **Risk signals, not verdicts.** Every score opens to its claims and pages in the dashboard.
+
+| Company | Sector | Index | Highest-risk indicators (risk 0–1) |
+|---|---|---|---|
+| Coca-Cola | Consumer goods | 48.7 | Selective framing 1.0 · Intensity masking 1.0\* · Specificity gap 0.71 |
+| JPMorgan Chase | Financials | 40.9 | Selective framing 1.0 · Specificity gap 0.79 · Vagueness 0.62 |
+| Bank of America | Financials | 36.1 | Intensity masking 1.0\* · Selective framing 1.0 · Offset dependence 0.53 |
+| Microsoft | Technology | 34.1 | Intensity masking 1.0 (total emissions +23.4% vs 2020) · Specificity gap 0.82 · Vagueness 0.67 |
+| Alphabet | Technology | 28.4 | Intensity masking 1.0 (ambition-based emissions +51% vs 2019) · Specificity gap 0.83 · Inconsistency 0.48 |
+| Pfizer | Healthcare | 21.4 | Vagueness 1.0 · Cheap talk 0.96; targets well specified (0.33), reasonable assurance (0.10) |
+
+\* Rests on a sub-category line because the report has no total line (Coca-Cola: franchise manufacturing; Bank of America: one financed-emissions sector). Treat as weaker evidence.
+
+Known limitations of these numbers are in [docs/METHODOLOGY.md](docs/METHODOLOGY.md#limitations).
 
 ## Scope: 10 FY2024 reports, 5 sectors × 2 peers
 
@@ -46,7 +74,11 @@ uv run esg parse           # PDFs -> DuckDB pages/sections/tables/chunks (skips 
 uv run esg dq              # data-quality checks
 uv run esg index           # embed chunks into Chroma (incremental)
 uv run esg search "carbon offsets used for neutrality claims" --firm microsoft
-make test                  # unit tests
+uv run esg extract         # Gemini claim + metric extraction (cached, rate-limited)
+uv run esg score           # indicators -> mart tables + risk index
+uv run esg eval all        # known cases, human-review accuracy, stability -> eval/results.json
+make app                   # Streamlit dashboard
+make test                  # unit + dashboard smoke tests
 ```
 
 ### Manual downloads
@@ -56,11 +88,13 @@ Some publishers block scripted downloads. For those rows (`download_mode=manual`
 ## Layout
 
 ```
-src/esg_analyzer/   pipeline package (ingest/, llm/, cli.py, config.py)
-configs/            models.yaml (LLM), scoring.yaml (index weights)
+src/esg_analyzer/   ingest/ parse/ store/ rag/ extract/ score/ eval/ llm/, cli.py
+app/                Streamlit dashboard (streamlit_app.py, data.py, views/)
+configs/            models.yaml (LLM), scoring.yaml (weights, thresholds, severity)
+eval/               known_cases.yaml (pre-registered hypotheses), gold/ labels, results.json
 data/               registry + manifest (committed); PDFs, DBs, caches (ignored)
-docs/               PLAN.md, ARCHITECTURE.md, diagrams/, mockups/
-prototypes/         early RAG scripts kept for reference (replaced in Phase 2)
+docs/               PLAN.md, METHODOLOGY.md, ARCHITECTURE.md, diagrams/, screenshots/
+prototypes/         early RAG scripts kept for reference
 tests/
 ```
 
