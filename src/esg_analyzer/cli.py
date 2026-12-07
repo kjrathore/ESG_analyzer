@@ -5,6 +5,33 @@ from __future__ import annotations
 import argparse
 import sys
 
+EXPORTS = {
+    "index.csv": "SELECT * FROM mart_index ORDER BY gri DESC",
+    "indicators.csv": "SELECT * FROM mart_indicators ORDER BY firm_id, indicator",
+    # verified claims only: short quotes with page numbers, never whole page text
+    "claims.csv": "SELECT * FROM stg_claims WHERE quote_verified IN ('exact', 'fuzzy') "
+    "ORDER BY firm_id, page_no",
+    "claim_flags.csv": "SELECT * FROM mart_claim_flags ORDER BY firm_id, claim_id",
+    "metrics.csv": "SELECT * FROM stg_metrics ORDER BY firm_id, page_no",
+}
+
+
+def _cmd_export(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from esg_analyzer.store.db import connect
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    con = connect(read_only=True)
+    for name, sql in EXPORTS.items():
+        path = out / name
+        con.execute(f"COPY ({sql}) TO '{path.as_posix()}' (HEADER, DELIMITER ',')")
+        n = con.execute(f"SELECT count(*) FROM ({sql})").fetchone()[0]
+        print(f"{path}: {n} rows")
+    con.close()
+    return 0
+
 
 def _cmd_status(_: argparse.Namespace) -> int:
     from esg_analyzer.config import RAW_REPORTS_DIR
@@ -177,6 +204,8 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("--firm", nargs="*", help="only these firm_ids")
     ex.add_argument("--limit", type=int, help="max batches per firm (for trials)")
     sub.add_parser("score", help="compute indicators and the risk index into mart tables")
+    xp = sub.add_parser("export", help="write derived results (scores, claims, metrics) as CSV")
+    xp.add_argument("--out", default="results", help="output folder (default: results/)")
     ev = sub.add_parser("eval", help="evaluation reports")
     ev.add_argument("what", choices=["known-cases", "reviews", "stability", "all"])
     ev.add_argument("--batches", type=int, default=8, help="batches for the stability check")
@@ -192,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         "search": _cmd_search,
         "extract": _cmd_extract,
         "score": _cmd_score,
+        "export": _cmd_export,
         "eval": _cmd_eval,
     }
     return commands[args.cmd](args)
